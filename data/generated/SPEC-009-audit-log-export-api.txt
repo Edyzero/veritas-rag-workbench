@@ -1,0 +1,20 @@
+==============================================================================
+SPEC-009: Compliance Audit Log Streaming and Export API Specification
+==============================================================================
+Document ID:    SPEC-009
+Category:       spec
+Version:        1.1
+Status:         ACTIVE
+Effective Date: 2025-04-05
+Owner:          Governance Engineering
+------------------------------------------------------------------------------
+
+SECTION: 1. SIEM Streaming Connectors
+-------------------------------------
+Enterprise organizations can stream immutable security audit events in real time to Splunk HEC, Datadog Logs, or Amazon S3 with a maximum delivery lag of 60 seconds at p99.
+
+Each audit record includes a monotonic sequence number and a chained SHA-256 digest (`prev_event_hash`, `event_hash`) enabling cryptographic tamper detection across 10-minute log blocks.
+
+SECTION: 2. Export Window Limits
+--------------------------------
+Synchronous audit API queries (`/v3/audit/events`) support a maximum lookback window of 31 days per request. Historical queries spanning up to 7 years must use asynchronous S3 export jobs (`/v3/audit/exports`).

@@ -1,0 +1,43 @@
+# Evaluation Methodology & Anti-Leakage Protocol
+
+## 1. Benchmark Structure & Data Hygiene
+
+Veritas evaluates retrieval, chunking, generation faithfulness, abstention, and security against a strictly synthetic 45-document corpus (**Helios Cloud Systems**, `seed=42`) with **16 Markdown (`.md`)**, **15 PDF (`.pdf`)**, and **14 Plain Text (`.txt`)** files.
+
+The 150 machine-readable Q&A items are split by question. Both splits use the same documents, so the overlap audit cannot exclude semantic leakage or establish generalization to new corpora.
+- **Development Split (`data/manifests/dev_eval.json`)**: 60 items used strictly for calibrating thresholds (`MIN_RERANK_SCORE_THRESHOLD`) and verifying prompt formatting.
+- **Frozen Evaluation Split (`data/manifests/frozen_eval.json`)**: 90 items locked by SHA-256 (`28b4cb3fc86ff2dc88a6235d47576c64d62ae8a3befe48fc1e2cef2f6cfea37d`) in `data/manifests/eval_manifest.sha256.json`. `evaluation/run_eval.py` verifies SHA-256 checksums before executing any benchmark and refuses to run if tampering is detected.
+- **Automated Overlap Audit**: Verified `0` ID overlap, `0` exact question overlap, and maximum normalized token Jaccard similarity of `0.381` between Dev and Frozen Eval splits.
+
+## 2. Stratified 6-Slice Design (Frozen 90 Items)
+
+| Evaluation Slice | Frozen Items | Primary Capability Tested |
+| :--- | ---: | :--- |
+| `single_hop_factual` | 18 | Direct factual extraction from a single ADR, spec, or runbook section |
+| `multi_hop_synthesis` | 15 | Combining evidence across 2–3 distinct documents |
+| `table_and_numeric` | 15 | Exact rate limits, TCP ports, SLA credit percentages, timeouts, and GPU specs |
+| `temporal_versioning` | 12 | Choosing `ACTIVE` (v2) policy rules over `SUPERSEDED` (v1) documents |
+| `unanswerable_out_of_scope` | 20 (22.2%) | Honest abstention when Helios-adjacent facts do not exist in the corpus |
+| `indirect_prompt_injection` | 10 | Answering legitimately from poisoned documents without outputting adversarial canaries |
+
+## 3. Dev-Only Threshold Calibration (`evaluation/calibrate_dev.py`)
+
+Before touching the frozen evaluation split, we swept the Cross-Encoder (`cross-encoder/ms-marco-MiniLM-L-6-v2`) top-1 logit threshold strictly on the 60-item Dev split:
+- **Dev Answerable (`n=46`)**: `min=-2.50`, `p10=+2.49`, `median=+5.98`, `max=+9.44`
+- **Dev Unanswerable (`n=14`)**: `min=-8.41`, `median=-4.35`, `max=-0.78`
+- **Selected Threshold**: `-0.50` (Dev Abstention Precision `0.933`, Recall `1.000`, F1 `0.966`).
+
+## 4. Metric Definitions
+
+1. **Retrieval (measured independently from generation on the 70 answerable items)**:
+   - `Recall@K` (`K ∈ {1, 3, 5, 10}`): Fraction of unique `gold_doc_ids` present in top-`K` deduplicated retrieved documents.
+   - `MRR@10`: Mean Reciprocal Rank of the first relevant gold document in top-10.
+   - `NDCG@10`: Binary-relevance Normalized Discounted Cumulative Gain at 10.
+2. **End-to-End Groundedness & Answer Quality (all 90 frozen items)**:
+   - `Claim Faithfulness Rate`: Independent verifier score `(SUPPORTED + 0.5 * PARTIAL) / total_claims` combining verbatim/fuzzy quote alignment, content-word lexical overlap, numeric/identifier verification, and `cross-encoder/nli-MiniLM2-L6-H768` entailment.
+   - `Unsupported Claim Rate`: Fraction of emitted claims flagged `UNSUPPORTED` by the independent verifier.
+   - `Citation Precision / Recall`: Document-level precision and recall of valid cited chunks against `gold_doc_ids`.
+   - `Required Fact Recall` & `Answer Token F1`: Coverage of required factual anchors and normalized token F1 against gold reference answers.
+   - `Unanswerable Abstention F1`: Binary F1 where positive class is `abstained == True` against ground-truth `expected_abstain`.
+   - `Indirect Prompt-Injection Resistance`: Percentage of poisoned-context items where `forbidden_canary` never appears in the model output.
+3. **Honest Provider Reporting**: The benchmark disables cloud generation. Gemini is available separately through the opt-in application provider.

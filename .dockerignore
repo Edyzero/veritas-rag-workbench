@@ -1,0 +1,14 @@
+.git
+**/.venv
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
+**/__pycache__
+**/.*cache
+**/.env*
+**/*.db*
+**/*.tsbuildinfo
+backend/data
+backend/uploads
+tmp

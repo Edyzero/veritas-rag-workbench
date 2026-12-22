@@ -1,0 +1,19 @@
+==============================================================================
+POL-002 (v1.0 — SUPERSEDED): Production Host & SSH Access Policy
+==============================================================================
+Document ID:    POL-002-v1
+Category:       policy
+Version:        1.0
+Status:         SUPERSEDED
+Effective Date: 2023-08-15
+Owner:          Infrastructure Security
+Superseded By:  POL-002-v2
+------------------------------------------------------------------------------
+
+SECTION: 1. Policy Status Notice
+--------------------------------
+NOTICE: POL-002 v1.0 (effective 2023-08-15) was SUPERSEDED on 2025-05-01 by POL-002-v2. Legacy static SSH bastion access described below is no longer compliant.
+
+SECTION: 2. Legacy SSH Bastion Rules (v1.0)
+-------------------------------------------
+Under v1.0, senior SREs could connect to production worker nodes via regional SSH bastion hosts using individual Ed25519 SSH keys rotated every 180 days, with TOTP authenticator MFA and a 12-hour session duration.

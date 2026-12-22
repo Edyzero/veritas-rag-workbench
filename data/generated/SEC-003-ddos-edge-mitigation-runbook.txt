@@ -1,0 +1,18 @@
+==============================================================================
+SEC-003: Volumetric & Application-Layer DDoS Mitigation Runbook
+==============================================================================
+Document ID:    SEC-003
+Category:       security
+Version:        2.3
+Status:         ACTIVE
+Effective Date: 2025-06-11
+Owner:          Edge Network Security
+------------------------------------------------------------------------------
+
+SECTION: 1. Automated Detection Triggers
+----------------------------------------
+Edge scrubbing activates automatically when inbound SYN flood rates exceed 250,000 packets per second per PoP or when HTTP 429/403 ratios exceed 18% of regional ingress traffic over a 2-minute sliding window.
+
+SECTION: 2. Escalation Controls
+-------------------------------
+L7 flood mitigation applies JA4 TLS fingerprint rate-limiting first before enabling managed JavaScript proof-of-work challenges on browser login paths. API routes under `/v3/` NEVER serve HTML CAPTCHA challenges because that breaks automated SDK clients; instead, unauthenticated `/v3/` floods are dropped via Envoy local rate-limit filters and ASN reputation lists.

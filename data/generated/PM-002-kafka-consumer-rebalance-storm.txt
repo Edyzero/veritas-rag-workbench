@@ -1,0 +1,20 @@
+==============================================================================
+PM-002: Postmortem — Usage Metering Delay from Kafka Consumer Rebalance Storm
+==============================================================================
+Document ID:    PM-002
+Category:       postmortem
+Version:        1.0
+Status:         ACTIVE
+Effective Date: 2025-04-14
+Owner:          Streaming Platform Team
+------------------------------------------------------------------------------
+
+SECTION: 1. Executive Summary
+-----------------------------
+On 2025-04-11, real-time metering dashboards lagged by 28 minutes across us-east-1 after a rolling Kubernetes node upgrade triggered cascading eager consumer group rebalances across 96 partitions.
+
+SECTION: 2. Root Cause and Remediation
+--------------------------------------
+The consumer fleet still used legacy `RangeAssignor` instead of `CooperativeStickyAssignor` and had `max.poll.interval.ms` set too low (60 seconds) for occasional 75-second downstream ClickHouse flush pauses.
+
+Remediation switched all consumers to `CooperativeStickyAssignor`, raised `max.poll.interval.ms` to 300000 ms (5 minutes), and enabled static group membership (`group.instance.id`) with a 10-minute `session.timeout.ms` during planned node drains.

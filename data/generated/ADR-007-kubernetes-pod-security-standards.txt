@@ -1,0 +1,20 @@
+==============================================================================
+ADR-007: Kubernetes Restricted Pod Security and Distroless Containers
+==============================================================================
+Document ID:    ADR-007
+Category:       adr
+Version:        1.1
+Status:         ACTIVE
+Effective Date: 2025-02-02
+Owner:          Cloud Platform Security
+------------------------------------------------------------------------------
+
+SECTION: 1. Admission Policy
+----------------------------
+All Helios production Kubernetes namespaces enforce the Kubernetes Pod Security Standard `restricted` profile via Kyverno admission webhooks. Containers must set `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, and drop `ALL` Linux capabilities.
+
+SECTION: 2. Base Image and Signing Standard
+-------------------------------------------
+Production images must be built on Helios-curated distroless or Chainguard minimal base images containing zero interactive shells (`/bin/sh` prohibited in final runtime stage).
+
+Every container digest pushed to the Helios internal registry must carry a Sigstore Cosign cryptographic signature and an SPDX 2.3 Software Bill of Materials (SBOM). Unsigned digests are rejected automatically by admission control.

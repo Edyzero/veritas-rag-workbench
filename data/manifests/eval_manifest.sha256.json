@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "seed": 42,
+  "files": {
+    "corpus_manifest.json": "418e1cd8ba6af18fdd9b3fc568045c5848583137fc6d92cb9e61a38c28f4db48",
+    "dev_eval.json": "7017a3323239502058dfaed28a999b647abf73e5be48937b360eac44d4346389",
+    "frozen_eval.json": "28b4cb3fc86ff2dc88a6235d47576c64d62ae8a3befe48fc1e2cef2f6cfea37d"
+  },
+  "counts": {
+    "corpus_documents": 45,
+    "sample_documents": 12,
+    "dev_items": 60,
+    "frozen_eval_items": 90
+  },
+  "eval_slice_counts": {
+    "indirect_prompt_injection": 10,
+    "multi_hop_synthesis": 15,
+    "single_hop_factual": 18,
+    "table_and_numeric": 15,
+    "temporal_versioning": 12,
+    "unanswerable_out_of_scope": 20
+  },
+  "dev_slice_counts": {
+    "indirect_prompt_injection": 6,
+    "multi_hop_synthesis": 10,
+    "single_hop_factual": 12,
+    "table_and_numeric": 10,
+    "temporal_versioning": 8,
+    "unanswerable_out_of_scope": 14
+  },
+  "overlap_audit": {
+    "exact_overlap_count": 0,
+    "id_overlap_count": 0,
+    "max_token_jaccard_between_splits": 0.381,
+    "closest_pair": [
+      "dev-015",
+      "eval-023"
+    ],
+    "verified_zero_leakage": true
+  }
+}

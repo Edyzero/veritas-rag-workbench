@@ -1,0 +1,19 @@
+==============================================================================
+POL-003 (v1.0 — SUPERSEDED): Enterprise Encryption & Key Rotation Policy
+==============================================================================
+Document ID:    POL-003-v1
+Category:       policy
+Version:        1.0
+Status:         SUPERSEDED
+Effective Date: 2023-01-10
+Owner:          Security Architecture
+Superseded By:  POL-003-v2
+------------------------------------------------------------------------------
+
+SECTION: 1. Policy Status Notice
+--------------------------------
+NOTICE: POL-003 v1.0 (effective 2023-01-10) was SUPERSEDED on 2025-06-01 by POL-003-v2.
+
+SECTION: 2. Legacy Encryption Baselines (v1.0)
+----------------------------------------------
+Under v1.0, TLS 1.2 with RSA-2048 certificates was accepted for both internal and external endpoints, customer DEKs rotated every 365 days, and bcrypt cost factor 10 was approved for user password hashing.

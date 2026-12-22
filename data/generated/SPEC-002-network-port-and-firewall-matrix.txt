@@ -1,0 +1,28 @@
+==============================================================================
+SPEC-002: Internal Service Network Port Allocation and Firewall Matrix
+==============================================================================
+Document ID:    SPEC-002
+Category:       spec
+Version:        2.2
+Status:         ACTIVE
+Effective Date: 2025-05-15
+Owner:          Network Engineering
+------------------------------------------------------------------------------
+
+SECTION: 1. Standardized Port Registry
+--------------------------------------
+All Helios microservices must bind only to ports approved in the corporate Network Port Allocation Registry. Arbitrary ephemeral listener ports are blocked by Cilium eBPF network policies.
+
+Service / Component | Port | Protocol | Allowed Source Zone | Encryption
+------------------------------------------------------------------------
+Envoy External Ingress | 443 | TCP/QUIC | Public Internet | TLS 1.3
+Internal gRPC Mesh | 8443 | TCP | Cluster Mesh Only | mTLS 1.3 SPIFFE
+Prometheus Metrics Scrape | 9090 | TCP | Observability Subnet | mTLS 1.3
+OpenTelemetry OTLP gRPC | 4317 | TCP | Cluster Workloads | mTLS 1.3
+PgBouncer OLTP Pooler | 6432 | TCP | App Tier Subnets | TLS 1.3
+Valkey Session Cluster | 6379 | TCP | Auth & Gateway Pods | TLS 1.3
+Kafka Internal Broker | 9093 | TCP | Kafka Client Allowlist | mTLS 1.3
+
+SECTION: 2. Blocked Legacy Ports
+--------------------------------
+Unencrypted HTTP (port 80) redirects unconditionally with HTTP 308 to port 443 at the edge load balancer. Direct SSH (port 22) from the public internet is permanently dropped at all VPC perimeter firewalls.

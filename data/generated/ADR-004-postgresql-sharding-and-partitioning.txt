@@ -1,0 +1,24 @@
+==============================================================================
+ADR-004: Tenant-Keyed PostgreSQL Partitioning and Read Replica Routing
+==============================================================================
+Document ID:    ADR-004
+Category:       adr
+Version:        1.0
+Status:         ACTIVE
+Effective Date: 2025-01-18
+Owner:          Data Platform Engineering
+------------------------------------------------------------------------------
+
+SECTION: 1. Scaling Bottleneck
+------------------------------
+The monolithic usage-metering PostgreSQL 16 database reached 18 TB with autovacuum wraparound risk and index bloat causing p95 query latency to climb past 820 ms during month-end invoice runs.
+
+SECTION: 2. Partitioning and Connection Pooling Standard
+--------------------------------------------------------
+All high-volume ledger tables (exceeding 50 million rows) must use declarative monthly RANGE partitioning on `event_timestamp` combined with 16 hash shards keyed by `tenant_id` managed via Citus coordinator nodes.
+
+Applications connect exclusively through PgBouncer in transaction pooling mode with a per-pod pool cap of 25 server connections and a hard `statement_timeout` of 8000 ms for OLTP traffic and 45000 ms for reporting replicas.
+
+SECTION: 3. Archival Lifecycle
+------------------------------
+Partitions older than 13 months are detached cleanly via `ALTER TABLE DETACH PARTITION CONCURRENTLY`, exported to Apache Parquet in cold object storage, and retained for 7 years to satisfy financial audit mandates.

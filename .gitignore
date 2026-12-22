@@ -1,0 +1,45 @@
+# Python / uv
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+backend/.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Local databases & runtime uploads
+*.db
+*.db-shm
+*.db-wal
+backend/data/
+backend/uploads/
+tmp/
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/playwright-report/
+frontend/test-results/
+
+# Secrets & local env
+.env
+.env.local
+.env.*.local
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+*.tsbuildinfo
+.env.*
+!.env.example
+*.pem
+*.key

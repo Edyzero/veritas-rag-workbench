@@ -1,0 +1,21 @@
+==============================================================================
+POL-001 (v1.0 — SUPERSEDED): Customer Telemetry and Log Data Retention Policy
+==============================================================================
+Document ID:    POL-001-v1
+Category:       policy
+Version:        1.0
+Status:         SUPERSEDED
+Effective Date: 2023-04-01
+Owner:          Data Governance Council
+Superseded By:  POL-001-v2
+------------------------------------------------------------------------------
+
+SECTION: 1. Policy Status Notice
+--------------------------------
+NOTICE: Version 1.0 of POL-001 (effective 2023-04-01) was SUPERSEDED on 2025-07-01 by POL-001-v2. Retain this document strictly for historical audit reference.
+
+SECTION: 2. Legacy Retention Periods (v1.0)
+-------------------------------------------
+Under v1.0, application debug logs were retained in hot storage for 90 days, customer API access logs for 180 days, and deleted tenant backups were purged after 60 days.
+
+Customer deletion requests (GDPR Right to Erasure) under v1.0 carried an internal completion target of 30 calendar days.

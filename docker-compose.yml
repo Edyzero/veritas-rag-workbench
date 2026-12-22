@@ -1,0 +1,51 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      APP_ENV: docker
+      DATABASE_URL: sqlite:////workspace/backend/data/veritas.db
+      CORPUS_AUTO_SEED_DIR: /workspace/data/samples
+      EVAL_REPORT_PATH: /workspace/reports/evaluation.json
+      EMBEDDER_BACKEND: ${EMBEDDER_BACKEND:-sentence_transformers}
+      RERANKER_BACKEND: ${RERANKER_BACKEND:-cross_encoder}
+      VERIFIER_NLI_ENABLED: ${VERIFIER_NLI_ENABLED:-false}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      ENABLE_CLOUD_PROVIDERS: ${ENABLE_CLOUD_PROVIDERS:-false}
+    volumes:
+      - veritas_data:/workspace/backend/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Optional PostgreSQL profile: docker compose --profile postgres up
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: veritas
+      POSTGRES_PASSWORD: veritas_dev_password
+      POSTGRES_DB: veritas
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - veritas_pg:/var/lib/postgresql/data
+
+volumes:
+  veritas_data:
+  veritas_pg:

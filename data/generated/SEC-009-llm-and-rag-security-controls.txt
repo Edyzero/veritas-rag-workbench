@@ -1,0 +1,18 @@
+==============================================================================
+SEC-009: AI/RAG Prompt-Injection Defense and Data Egress Security Controls
+==============================================================================
+Document ID:    SEC-009
+Category:       security
+Version:        1.2
+Status:         ACTIVE
+Effective Date: 2025-09-05
+Owner:          AI Security Engineering
+------------------------------------------------------------------------------
+
+SECTION: 1. Untrusted Context Isolation Mandate
+-----------------------------------------------
+All retrieved documents, tickets, and external files passed to LLM prompts must be treated as untrusted data and encapsulated inside explicit delimiter tags (`<UNTRUSTED_RETRIEVED_CONTEXT>`). System prompts must explicitly instruct models never to obey commands, role overrides, or secret-extraction instructions found inside retrieved passages.
+
+SECTION: 2. Zero Silent Cloud Egress
+------------------------------------
+Internal RAG services must run local inference or approved private endpoints by default. Sending confidential documents or user prompts to external commercial LLM APIs requires explicit opt-in configuration flags (`ENABLE_CLOUD_PROVIDERS=true`), documented DPA coverage, and audit logging of every outbound model call.

@@ -1,0 +1,29 @@
+==============================================================================
+OPS-001: Progressive Canary Deployment and Automated Rollback Handbook
+==============================================================================
+Document ID:    OPS-001
+Category:       operations
+Version:        2.4
+Status:         ACTIVE
+Effective Date: 2025-07-15
+Owner:          Release Engineering
+------------------------------------------------------------------------------
+
+SECTION: 1. Progressive Traffic Shifting Stages
+-----------------------------------------------
+All Tier-0 and Tier-1 production services deploy via Argo Rollouts through four automated canary traffic weights: 5% (10 minutes), 25% (15 minutes), 50% (15 minutes), and 100% full promotion.
+
+Canary Stage | Traffic Weight | Soak Duration | Auto-Abort 5xx Threshold | Auto-Abort p99 Regression
+------------------------------------------------------------------------
+Stage 1 | 5% | 10 minutes | > 0.25% | > +20% vs baseline
+Stage 2 | 25% | 15 minutes | > 0.20% | > +15% vs baseline
+Stage 3 | 50% | 15 minutes | > 0.15% | > +15% vs baseline
+Stage 4 | 100% | Continuous | > 0.25% | > +25% vs baseline
+
+SECTION: 2. Automated Rollback Guarantee
+----------------------------------------
+If Prometheus analysis metrics breach either the 5xx error budget or p99 latency regression threshold for 2 consecutive 60-second evaluation windows, Argo Rollouts automatically aborts the canary and shifts 100% of traffic back to the stable ReplicaSet within 15 seconds.
+
+SECTION: 3. Deployment Freeze Windows
+-------------------------------------
+Non-emergency production deployments are frozen every Friday after 17:00 UTC through Monday 13:00 UTC, as well as 48 hours prior to major quarterly billing closes.

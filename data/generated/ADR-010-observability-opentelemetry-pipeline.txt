@@ -1,0 +1,20 @@
+==============================================================================
+ADR-010: Unified OpenTelemetry Traces, Metrics, and Structured Logging
+==============================================================================
+Document ID:    ADR-010
+Category:       adr
+Version:        1.5
+Status:         ACTIVE
+Effective Date: 2025-08-01
+Owner:          Observability Team
+------------------------------------------------------------------------------
+
+SECTION: 1. Telemetry Collection Standard
+-----------------------------------------
+All Helios services emit W3C Trace Context headers (`traceparent`) and export OTLP over gRPC (port 4317) to regional OpenTelemetry Collector gateways.
+
+Tail-based sampling retains 100% of error traces (HTTP 5xx or gRPC non-OK), 100% of slow traces exceeding 500 ms, and 5% of nominal healthy traces.
+
+SECTION: 2. PII Scrubbing Requirement
+-------------------------------------
+Collector transform processors strip `Authorization`, `X-API-Key`, email addresses, and credit card patterns via regex redaction before forwarding logs to ClickHouse. Raw request bodies must never be logged at INFO level.

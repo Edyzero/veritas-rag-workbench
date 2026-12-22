@@ -1,0 +1,74 @@
+%PDF-1.4
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 8 0 R /MediaBox [ 0 0 612 792 ] /Parent 7 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/PageMode /UseNone /Pages 7 0 R /Type /Catalog
+>>
+endobj
+6 0 obj
+<<
+/Author (Helios Cloud Systems Engineering) /CreationDate (D:20000101000000+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (\(unspecified\)) /Title (PM-001: Postmortem \204 EU-Central-1 Billing API 503 Outage \(PgBouncer Exhaustion\)) /Trapped /False
+>>
+endobj
+7 0 obj
+<<
+/Count 1 /Kids [ 4 0 R ] /Type /Pages
+>>
+endobj
+8 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 1137
+>>
+stream
+Gatm9?#SIU'Re<2\1\$@+kB1enje3n30&atkSCX)q\1/]W,%l\7(OWYa2<@R0.DB-oe:;LikW"tEHl`S3S,5f]m+pk28Ec(5QAlWVbkTgB1W<H#FH9>?dJLjja\XEk`6QTadU3_Q4Jab"pl5'53bMPqq6Mm_(O"=N:6;c*Y^J_Vnhm04poZ-g$`4dp]\m#o<khECUd$d!DG_%-`F]n<L:V"W[ah]0V2Q;c?aHYGd5'Y;#CX=:XHZ<bSHPBd1S$)?^@F+?5\1cI^ak&J#(\WGKBZn41lc[#D$QT-*5_]Ja45!05qBU7tGuLdXRjJ(k),;+5I\n=%5)*EJEe[Mg0?BADGO_p6ku$]^p@EZ$kEfFsb)d_V!,\p=5it-Qp-rF`dF("J2hr>Aq4ENB>iSSeTd`VPc=JkAuko4X44Z-&t5gQKDJ=G16GO5Wb*1..dQ/B!'H%_<d,"qe6B@MY`"C),'g'io;JZDl:[mS.E]IUhMm2EXk[4KomSb*t6r%,EE&k$$d"l'CUD)e?uM"&A!P\H6oBeGD>oI4j`tb6/oeJ#GmZm.?-H-oV'>D4JH1-C7;dX[\&ILUdS#3-pHI0H3:+2DEKuL`et2H`elZ5kMV^%.We;O_hLlemXo6$2caDp^D4^=7MDm]eq)51nTSC'YdV\!/c==qo+"1S'>ikoBu[r`().Wr(IG1;+p"%#-sAfZ,ONn^4rNBh67i:8*6Qt7<iVMcUJbUK\?7_dii4aQ.\>)77S*`1=]*1ID<qpY1:+hofp0OAYk5n34>HIE7iRsJ&Ir*-jNrqB7b-6$[5')o<uY>S<dna$&#F=+0b2B!&QUglm@cfQ\YRo"qU2mXbb9H^"/O<_,<i2nemX:AFYLeCldBaV:7nfZG<8-0?Wau>p]2FiHpVj_+;[Tu1<Rmu-Zm[hDjB!^!ooU#2;R#X34:bn,N\/KKsQ.<*nG2gcuW\CC&:_bQhsgGqbXd-=J@4G0f=aoD9.\a2Xc1M9XTjO9XJi;,4.uPXI%,^%LOZW#/mPPgF9C,12\7FdGghP_+6kY"=P)HOquIX+<#1`\6`nGF_Z7+a<etV+D7YKL(O&JGhCaChCgIlV5_UEr\,646:2;a"i>,`KMm'b-lbQfWGC34iSj,B_TG]Z~>endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000514 00000 n 
+0000000582 00000 n 
+0000000952 00000 n 
+0000001011 00000 n 
+trailer
+<<
+/ID 
+[<a78e8d565cd9eb345042b13aab2c482e><a78e8d565cd9eb345042b13aab2c482e>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 6 0 R
+/Root 5 0 R
+/Size 9
+>>
+startxref
+2239
+%%EOF
