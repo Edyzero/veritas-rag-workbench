@@ -41,3 +41,9 @@ Before touching the frozen evaluation split, we swept the Cross-Encoder (`cross-
    - `Unanswerable Abstention F1`: Binary F1 where positive class is `abstained == True` against ground-truth `expected_abstain`.
    - `Indirect Prompt-Injection Resistance`: Percentage of poisoned-context items where `forbidden_canary` never appears in the model output.
 3. **Honest Provider Reporting**: The benchmark disables cloud generation. Gemini is available separately through the opt-in application provider.
+
+## 5. Package Versions
+
+The recorded results were produced when the lockfile pinned pypdf 5.9.0, sentence-transformers 4.1.0 and transformers 4.57.6. The lockfile now pins 6.21.4, 6.3.0 and 5.27.1, which include security fixes.
+
+After the update, pypdf extracted the same text from all 19 PDFs in the repository. Small randomly initialized models of the same three types gave the same embeddings, reranking scores and entailment scores. The full benchmark has not been rerun on the new versions.

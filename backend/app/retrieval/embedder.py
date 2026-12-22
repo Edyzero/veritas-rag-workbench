@@ -80,7 +80,7 @@ class SentenceTransformerEmbedder:
             extra={"structured_data": {"model": model_name, "device": device}},
         )
         self._model: Any = SentenceTransformer(model_name, device=device)
-        dim = self._model.get_sentence_embedding_dimension()
+        dim = self._model.get_embedding_dimension()
         self.dimension = int(dim) if dim is not None else 384
         self._is_bge = "bge" in model_name.lower()
 

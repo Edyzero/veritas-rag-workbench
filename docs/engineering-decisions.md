@@ -22,4 +22,4 @@
 
 ## 6. SQLite WAL Default with PostgreSQL Compatibility
 - **Decision**: Use SQLAlchemy 2.0 ORM with Alembic migrations and SQLite WAL mode (`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;`) by default, plus optional PostgreSQL (`psycopg` v3) via `DATABASE_URL` and a Docker Compose `postgres` profile.
-- **Why**: Reviewers and recruiters can launch the entire stack in seconds with zero external database setup while retaining production-ready relational persistence, migrations, and PostgreSQL scale-out capability.
+- **Why**: Anyone can launch the entire stack in seconds with zero external database setup while retaining production-ready relational persistence, migrations, and PostgreSQL scale-out capability.
