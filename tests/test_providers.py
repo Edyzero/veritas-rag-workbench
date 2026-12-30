@@ -120,3 +120,20 @@ def test_ollama_provider_parses_structured_output_and_handles_invalid_json(
     monkeypatch.setattr(httpx, "Client", MockClientFail)
     with pytest.raises(ProviderError, match="Ollama generation failed"):
         prov.generate("How many controllers?", passages, "<UNTRUSTED_RETRIEVED_CONTEXT/>")
+
+
+def test_wrapped_prose_respects_paragraphs_and_tables() -> None:
+    from app.providers.extractive import _extract_sentences
+
+    sentences = _extract_sentences(
+        "A project inherits its default settings from\nthe current directory.\n\n"
+        "This paragraph ends without punctuation\n\n"
+        "another paragraph begins here.\n"
+        "| Profile | Duration |\n| Default | 30 days |"
+    )
+    assert sentences == [
+        "A project inherits its default settings from the current directory.",
+        "This paragraph ends without punctuation",
+        "another paragraph begins here.",
+        "| Default | 30 days |",
+    ]

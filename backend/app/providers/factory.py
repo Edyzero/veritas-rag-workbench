@@ -59,8 +59,8 @@ def inspect_provider_statuses(settings: Settings) -> list[dict[str, Any]]:
             "label": "Deterministic Extractive Baseline",
             "available": True,
             "is_cloud": False,
-            "default_model": "deterministic-extractive-v1",
-            "models": ["deterministic-extractive-v1"],
+            "default_model": DeterministicExtractiveProvider.model_name,
+            "models": [DeterministicExtractiveProvider.model_name],
             "status_note": "Offline zero-LLM baseline with exact verbatim citations.",
         },
         {

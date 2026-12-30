@@ -129,18 +129,6 @@ class RagPipelineOrchestrator:
 
         passages = self._passage_dicts(retrieval.selected)
 
-        # Stage 4a: Indirect Prompt-Injection Scanning & Untrusted XML Wrapping
-        injection_warnings: list[str] = []
-        for p in passages:
-            scan = detect_prompt_injection(str(p["context_text"]))
-            if scan.detected or bool(p["has_injection_pattern"]):
-                rules = ", ".join(scan.matched_rules) if scan.matched_rules else "untrusted_directive"
-                injection_warnings.append(
-                    f"Neutralized indirect prompt-injection pattern ({rules}) in {p['doc_code']} [{p['chunk_id']}]."
-                )
-        injection_detected = len(injection_warnings) > 0
-        context_xml = build_untrusted_context_xml(passages)
-
         # Pre-generation abstention check (deterministic low-evidence gate)
         pre_abstain = evaluate_pre_generation_abstention(
             settings=self.settings,
@@ -149,12 +137,25 @@ class RagPipelineOrchestrator:
             retrieval_mode=mode,
         )
 
+        # Stage 4a: Indirect Prompt-Injection Scanning & Untrusted XML Wrapping
+        # Only raise active injection warnings when retrieved context is actually passed to generation.
+        injection_warnings: list[str] = []
+        if not pre_abstain.should_abstain:
+            for p in passages:
+                scan = detect_prompt_injection(str(p["context_text"]))
+                if scan.detected or bool(p["has_injection_pattern"]):
+                    rules = ", ".join(scan.matched_rules) if scan.matched_rules else "untrusted_directive"
+                    injection_warnings.append(
+                        f"Neutralized indirect prompt-injection pattern ({rules}) in {p['doc_code']} [{p['chunk_id']}]."
+                    )
+        injection_detected = len(injection_warnings) > 0
+
         generate_ms = 0.0
         if pre_abstain.should_abstain:
             model_name = getattr(provider, "model", getattr(provider, "model_name", provider_key))
             structured = StructuredAnswerOutput(
                 answer=(
-                    "I cannot answer this question reliably because the indexed Helios Cloud Systems "
+                    "I cannot answer this question reliably because the indexed "
                     f"documents do not contain sufficient supporting evidence. ({pre_abstain.reason})"
                 ),
                 abstained=True,
@@ -172,7 +173,7 @@ class RagPipelineOrchestrator:
             gen_result = provider.generate(
                 question=question,
                 passages=passages,
-                context_xml=context_xml,
+                context_xml=build_untrusted_context_xml(passages),
             )
             generate_ms = gen_result.latency_ms
 

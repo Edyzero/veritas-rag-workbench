@@ -41,7 +41,23 @@ def _content_tokens(text: str) -> set[str]:
 
 def _extract_sentences(text: str) -> list[str]:
     cleaned_text, _ = strip_injection_sentences(text)
-    raw_lines = [line.strip() for line in cleaned_text.splitlines() if line.strip()]
+    # Rejoin soft-wrapped prose without merging paragraphs, headings, rows or list items.
+    raw_lines: list[str] = []
+    join_next = False
+    for raw in cleaned_text.splitlines():
+        line = raw.strip()
+        if not line:
+            join_next = False
+            continue
+        prose = "|" not in line and not re.match(
+            r"^(?:[#>*+=_-]|\d+[.)]\s|[\w ]{1,24}:)", line
+        )
+        continuation = line[0].islower() or line.startswith(("`", "(", '"'))
+        if prose and join_next and continuation and len(raw_lines[-1]) + len(line) < 500:
+            raw_lines[-1] += " " + line
+        else:
+            raw_lines.append(line)
+        join_next = prose and not line.endswith((".", "!", "?", ":"))
     sentences: list[str] = []
     last_table_header: str | None = None
 
@@ -78,7 +94,7 @@ class DeterministicExtractiveProvider:
     """Offline zero-LLM extractive baseline producing exact verbatim citations."""
 
     provider_name = "extractive"
-    model_name = "deterministic-extractive-v1"
+    model_name = "deterministic-extractive-v2"
 
     def __init__(self, min_sentence_coverage: float = 0.20) -> None:
         self.min_sentence_coverage = min_sentence_coverage
@@ -96,7 +112,7 @@ class DeterministicExtractiveProvider:
 
         if not passages or not q_tokens:
             structured = StructuredAnswerOutput(
-                answer="I cannot answer this question because no relevant Helios Cloud Systems documentation was retrieved.",
+                answer="I cannot answer this question because no relevant documentation was retrieved.",
                 abstained=True,
                 abstention_reason="No supporting passages retrieved.",
                 claims=[],
@@ -110,10 +126,15 @@ class DeterministicExtractiveProvider:
                 latency_ms=round((time.perf_counter() - t0) * 1000.0, 2),
             )
 
+        # When a specific document was requested, don't fill gaps with unrelated specs.
+        scoped_docs = mentioned_docs & {str(p["doc_code"]).upper() for p in passages}
         # Score candidate sentences across passages
         scored_sentences: list[tuple[float, float, int, dict[str, Any], str]] = []
+        matches: dict[str, set[str]] = {}
         for idx, passage in enumerate(passages, start=1):
             doc_code = str(passage["doc_code"]).upper()
+            if scoped_docs and doc_code not in scoped_docs:
+                continue
             doc_status = str(passage.get("doc_status", "ACTIVE")).upper()
             passage_text = str(passage["context_text"])
             passage_header_tokens = _content_tokens(
@@ -125,7 +146,13 @@ class DeterministicExtractiveProvider:
                 s_tokens = _content_tokens(sent)
                 if not s_tokens:
                     continue
-                direct_overlap = len(q_tokens & s_tokens) / len(q_tokens)
+                # Expand simple English plurals for scoring only. Preserve quoted source text.
+                s_tokens.update(
+                    term for term in q_tokens
+                    if len(term) >= 4 and term.isalpha() and term + "s" in s_tokens
+                )
+                matches[sent] = q_tokens & s_tokens
+                direct_overlap = len(matches[sent]) / len(q_tokens)
                 context_overlap = len(q_tokens & (s_tokens | passage_header_tokens)) / len(q_tokens)
                 # Weighted relevance favoring direct sentence overlap + section alignment
                 score = 0.70 * direct_overlap + 0.30 * context_overlap
@@ -168,7 +195,7 @@ class DeterministicExtractiveProvider:
         if abstain:
             structured = StructuredAnswerOutput(
                 answer=(
-                    "I must abstain from answering this question because the retrieved Helios Cloud Systems "
+                    "I must abstain from answering this question because the retrieved "
                     "documents do not contain direct supporting evidence for the requested topic."
                 ),
                 abstained=True,
@@ -190,38 +217,40 @@ class DeterministicExtractiveProvider:
         # Select up to 3 complementary non-duplicate sentences (encouraging multi-doc synthesis when relevant)
         selected_items: list[tuple[int, dict[str, Any], str]] = []
         seen_norm: set[str] = set()
-        used_docs: set[str] = set()
 
         # Pass 1: if query mentions multiple docs, grab top sentence from each mentioned doc first
         if len(mentioned_docs) >= 2:
-            for target_doc in sorted(mentioned_docs):
+            for target_doc in sorted(mentioned_docs)[:3]:
                 for _score, _direct, p_idx, passage, sent in scored_sentences:
                     if str(passage["doc_code"]).upper() == target_doc:
                         norm = sent.lower().strip()
                         if norm not in seen_norm:
                             seen_norm.add(norm)
-                            used_docs.add(target_doc)
                             selected_items.append((p_idx, passage, sent))
                             break
 
         # Pass 2: fill remaining slots (up to 3 total claims)
-        for score, direct, p_idx, passage, sent in scored_sentences:
-            if len(selected_items) >= 3:
+        # Reward coverage of question terms missing from the claims already selected.
+        covered = {term for _, _, text in selected_items for term in matches[text]}
+        while len(selected_items) < 3:
+            active = any(p["doc_status"] == "ACTIVE" for _, p, _ in selected_items)
+            eligible = (
+                item for item in scored_sentences
+                if item[4].lower().strip() not in seen_norm
+                and (not selected_items or item[1] >= 0.16 or item[0] >= 0.35)
+                and not (active and item[3].get("doc_status") == "SUPERSEDED")
+            )
+            best = max(
+                eligible,
+                key=lambda item: item[0] + len(matches[item[4]] - covered) / len(q_tokens),
+                default=None,
+            )
+            if best is None:
                 break
-            if len(selected_items) >= 1 and direct < 0.16 and score < 0.35:
-                continue
-            doc_code = str(passage["doc_code"]).upper()
-            doc_status = str(passage.get("doc_status", "ACTIVE")).upper()
-            if doc_status == "SUPERSEDED" and any(
-                str(p["doc_status"]).upper() == "ACTIVE" for _, p, _ in selected_items
-            ):
-                continue
-            norm = sent.lower().strip()
-            if norm in seen_norm:
-                continue
-            seen_norm.add(norm)
-            used_docs.add(doc_code)
+            _, _, p_idx, passage, sent = best
+            seen_norm.add(sent.lower().strip())
             selected_items.append((p_idx, passage, sent))
+            covered.update(matches[sent])
 
         claims: list[StructuredClaim] = []
         answer_parts: list[str] = []
