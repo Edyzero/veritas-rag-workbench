@@ -1,0 +1,315 @@
+{
+  "python": "3.12.16",
+  "provider": "deterministic-extractive-v2",
+  "source_sha256": {
+    "gzip.open": "74c5063b385571854e4daf1925f94c9418de323ae9b529420807a792fb903374",
+    "textwrap.wrap": "164d9e7281b24309bc872cc76ede8c6fc744cc81ee7a2476ed06fff6f6dca0b3",
+    "textwrap.shorten": "eaad83eacdd91607352e92d78279d3e670cb54955478c201259917ae5e37cb3c",
+    "shutil.copyfile": "9ef3abb8904159595ebec226f4909a3d050a4b333e86a646e25db2711c4b9db2",
+    "shutil.copytree": "e550e35e80063ac303a243cdee038f733b4b921733f1875b28d2c7e454691e58",
+    "shutil.move": "7cafb1180118a1b71f1a9adc5c31fbbe4bacbe164b6f508f2d4bac4a2aad850a",
+    "shutil.make_archive": "451463636c54a2ee132f23ed7ca5fd12de4a661d7f80de9d39bebb3b6bf2a6c1",
+    "shutil.which": "3538d4d8755ab63296d3b7af5946472d0450f3911d4b2a3483f7d82d66669e7b",
+    "tempfile.mkdtemp": "c1cb6ad8077beb803bcea224002b2308ef6130ac38e193e0f0556a3d3d77b75b",
+    "tempfile.mkstemp": "0af1efbc900279a77cc9e47c7f1e92fb3c7ddf7a1a8105ac25761fe57e63fd06",
+    "json.loads": "5a19731845d40eff175cbb8915208176afb20b5b076257cc755f0a9486a01f71",
+    "json.dumps": "1b3a30828919af7490fe380534254325fe9a837caf394e6c1c7d157a172a15b5"
+  },
+  "summary": {
+    "answerable": 12,
+    "expected_source_selected": 12,
+    "cited_anchor_hits": 8,
+    "unanswerable": 4,
+    "correct_abstentions": 3
+  },
+  "cases": [
+    {
+      "question": "What is the default compresslevel for opening a gzip-compressed file?",
+      "expected": "GZIP-OPEN",
+      "anchor": "9",
+      "selected": [
+        "GZIP-OPEN",
+        "TEMPFILE-MKSTEMP",
+        "SHUTIL-MAKE-ARCHIVE",
+        "SHUTIL-MOVE",
+        "SHUTIL-COPYTREE"
+      ],
+      "cited": [
+        "GZIP-OPEN",
+        "TEMPFILE-MKSTEMP"
+      ],
+      "abstained": false,
+      "answer": "Open a gzip-compressed file in binary or text mode. [1] \"rb\", and the default compresslevel is 9. [1] Else (the default) the file is opened in binary mode. [2]",
+      "cited_anchor_hit": true
+    },
+    {
+      "question": "What does wrapping a single paragraph of text return?",
+      "expected": "TEXTWRAP-WRAP",
+      "anchor": "list of wrapped lines",
+      "selected": [
+        "TEXTWRAP-WRAP",
+        "TEMPFILE-MKDTEMP",
+        "TEMPFILE-MKSTEMP",
+        "JSON-LOADS",
+        "JSON-DUMPS"
+      ],
+      "cited": [
+        "TEXTWRAP-WRAP"
+      ],
+      "abstained": false,
+      "answer": "Wrap a single paragraph of text, returning a list of wrapped lines. [1] Reformat the single paragraph in 'text' so it fits in lines of no. [1] more than 'width' columns, and return a list of wrapped lines. [1]",
+      "cited_anchor_hit": true
+    },
+    {
+      "question": "What happens to whitespace before truncating text to a width?",
+      "expected": "TEXTWRAP-SHORTEN",
+      "anchor": "collapsed",
+      "selected": [
+        "TEXTWRAP-SHORTEN",
+        "TEXTWRAP-WRAP",
+        "JSON-DUMPS",
+        "TEMPFILE-MKSTEMP",
+        "GZIP-OPEN"
+      ],
+      "cited": [
+        "TEXTWRAP-SHORTEN"
+      ],
+      "abstained": false,
+      "answer": "Collapse and truncate the given text to fit in the given width. [1] The text first has its whitespace collapsed. [1] the *width*, it is returned as is. [1]",
+      "cited_anchor_hit": true
+    },
+    {
+      "question": "If follow_symlinks is unset and src is a symbolic link, what is created?",
+      "expected": "SHUTIL-COPYFILE",
+      "anchor": "symlink",
+      "selected": [
+        "SHUTIL-COPYFILE",
+        "SHUTIL-COPYTREE",
+        "SHUTIL-MOVE",
+        "TEMPFILE-MKSTEMP",
+        "SHUTIL-COPYTREE"
+      ],
+      "cited": [
+        "SHUTIL-COPYFILE",
+        "SHUTIL-COPYTREE"
+      ],
+      "abstained": false,
+      "answer": "If follow_symlinks is not set and src is a symbolic link, a new. [1] If the optional symlinks flag is true, symbolic links in the. [2] source tree result in symbolic links in the destination tree; if. [2]",
+      "cited_anchor_hit": false
+    },
+    {
+      "question": "Which flag can silence errors for dangling symlinks in a copied directory tree?",
+      "expected": "SHUTIL-COPYTREE",
+      "anchor": "ignore_dangling_symlinks",
+      "selected": [
+        "SHUTIL-COPYTREE",
+        "SHUTIL-COPYTREE",
+        "SHUTIL-MOVE",
+        "SHUTIL-COPYFILE",
+        "GZIP-OPEN"
+      ],
+      "cited": [
+        "SHUTIL-COPYTREE",
+        "SHUTIL-COPYTREE"
+      ],
+      "abstained": false,
+      "answer": "You can set the optional ignore_dangling_symlinks flag to true if you. [1] Recursively copy a directory tree and return the destination directory. [1] called once for each directory that is copied. [2]",
+      "cited_anchor_hit": true
+    },
+    {
+      "question": "How is a move performed when the destination is on our current filesystem?",
+      "expected": "SHUTIL-MOVE",
+      "anchor": "rename",
+      "selected": [
+        "SHUTIL-MOVE",
+        "SHUTIL-MAKE-ARCHIVE",
+        "SHUTIL-COPYTREE",
+        "SHUTIL-COPYTREE",
+        "TEMPFILE-MKDTEMP"
+      ],
+      "cited": [
+        "SHUTIL-MOVE"
+      ],
+      "abstained": false,
+      "answer": "If the destination is on our current filesystem, then rename() is used. [1] Recursively move a file or directory to another location. [1] The destination path in that directory must. [1]",
+      "cited_anchor_hit": true
+    },
+    {
+      "question": "What do root_dir and base_dir default to when creating an archive?",
+      "expected": "SHUTIL-MAKE-ARCHIVE",
+      "anchor": "current directory",
+      "selected": [
+        "SHUTIL-MAKE-ARCHIVE",
+        "TEMPFILE-MKSTEMP",
+        "TEMPFILE-MKDTEMP",
+        "JSON-DUMPS",
+        "GZIP-OPEN"
+      ],
+      "cited": [
+        "SHUTIL-MAKE-ARCHIVE"
+      ],
+      "abstained": false,
+      "answer": "'root_dir' and 'base_dir' both default. [1] we typically chdir into 'root_dir' before creating the. [1] 'root_dir' is a directory that will be the root directory of the. [1]",
+      "cited_anchor_hit": false
+    },
+    {
+      "question": "Which result indicates a command was not found on PATH?",
+      "expected": "SHUTIL-WHICH",
+      "anchor": "None",
+      "selected": [
+        "SHUTIL-WHICH",
+        "SHUTIL-MOVE",
+        "SHUTIL-COPYTREE",
+        "JSON-DUMPS",
+        "SHUTIL-COPYTREE"
+      ],
+      "cited": [
+        "SHUTIL-WHICH"
+      ],
+      "abstained": false,
+      "answer": "Given a command, mode, and a PATH string, return the path which. [1] `path` defaults to the result. [1] conforms to the given mode on the PATH, or None if there is no such. [1]",
+      "cited_anchor_hit": true
+    },
+    {
+      "question": "Who is responsible for deleting the temporary directory?",
+      "expected": "TEMPFILE-MKDTEMP",
+      "anchor": "caller",
+      "selected": [
+        "TEMPFILE-MKDTEMP",
+        "TEMPFILE-MKSTEMP",
+        "TEMPFILE-MKSTEMP",
+        "SHUTIL-MOVE",
+        "SHUTIL-COPYTREE"
+      ],
+      "cited": [
+        "TEMPFILE-MKDTEMP",
+        "TEMPFILE-MKSTEMP"
+      ],
+      "abstained": false,
+      "answer": "Caller is responsible for deleting the directory when done with it. [1] User-callable function to create and return a unique temporary. [1] Caller is responsible for deleting the file when done with it. [2]",
+      "cited_anchor_hit": true
+    },
+    {
+      "question": "Which pair is returned when creating a unique temporary file?",
+      "expected": "TEMPFILE-MKSTEMP",
+      "anchor": "fd, name",
+      "selected": [
+        "TEMPFILE-MKSTEMP",
+        "TEMPFILE-MKDTEMP",
+        "SHUTIL-MAKE-ARCHIVE",
+        "SHUTIL-COPYTREE",
+        "TEMPFILE-MKSTEMP"
+      ],
+      "cited": [
+        "TEMPFILE-MKSTEMP"
+      ],
+      "abstained": false,
+      "answer": "User-callable function to create and return a unique temporary. [1] file descriptor returned by os.open, and name is the filename. [1] The file is readable and writable only by the creating user ID. [1]",
+      "cited_anchor_hit": false
+    },
+    {
+      "question": "Which JSON hook receives an ordered list of pairs?",
+      "expected": "JSON-LOADS",
+      "anchor": "object_pairs_hook",
+      "selected": [
+        "JSON-LOADS",
+        "SHUTIL-COPYTREE",
+        "JSON-DUMPS",
+        "JSON-LOADS",
+        "TEXTWRAP-WRAP"
+      ],
+      "cited": [
+        "JSON-LOADS"
+      ],
+      "abstained": false,
+      "answer": "result of any object literal decoded with an ordered list of pairs. [1] ``object_pairs_hook`` is an optional function that will be called with the. [1] return value of ``object_pairs_hook`` will be used instead of the ``dict``. [1]",
+      "cited_anchor_hit": true
+    },
+    {
+      "question": "What exception can serialization raise for a circular reference when check_circular is false?",
+      "expected": "JSON-DUMPS",
+      "anchor": "RecursionError",
+      "selected": [
+        "JSON-DUMPS",
+        "JSON-LOADS",
+        "JSON-DUMPS",
+        "SHUTIL-COPYTREE",
+        "SHUTIL-COPYTREE"
+      ],
+      "cited": [
+        "JSON-DUMPS",
+        "JSON-LOADS"
+      ],
+      "abstained": false,
+      "answer": "If ``check_circular`` is false, then the circular reference check. [1] This can be used to raise an exception if invalid JSON numbers. [2] for container types will be skipped and a circular reference will. [1]",
+      "cited_anchor_hit": false
+    },
+    {
+      "question": "What is the maximum supported gzip archive size in gigabytes?",
+      "expected": null,
+      "anchor": null,
+      "selected": [
+        "SHUTIL-MAKE-ARCHIVE",
+        "GZIP-OPEN",
+        "TEMPFILE-MKSTEMP",
+        "SHUTIL-COPYTREE",
+        "SHUTIL-MOVE"
+      ],
+      "cited": [],
+      "abstained": true,
+      "answer": "I cannot answer this question reliably because the indexed Helios Cloud Systems documents do not contain sufficient supporting evidence. (Top lexical reranker score (0.12) fell below abstention threshold (0.22).)",
+      "cited_anchor_hit": null
+    },
+    {
+      "question": "Which Python release introduced the JSON decoder?",
+      "expected": null,
+      "anchor": null,
+      "selected": [
+        "JSON-LOADS",
+        "JSON-DUMPS",
+        "JSON-LOADS",
+        "JSON-DUMPS",
+        "SHUTIL-WHICH"
+      ],
+      "cited": [
+        "JSON-LOADS"
+      ],
+      "abstained": false,
+      "answer": "containing a JSON document) to a Python object. [1] can be used to implement custom decoders (e.g. [1] This feature can be used to implement custom decoders. [1]",
+      "cited_anchor_hit": null
+    },
+    {
+      "question": "What is the hourly storage cost for temporary directories?",
+      "expected": null,
+      "anchor": null,
+      "selected": [
+        "TEMPFILE-MKDTEMP",
+        "SHUTIL-COPYTREE",
+        "TEMPFILE-MKSTEMP",
+        "SHUTIL-MAKE-ARCHIVE",
+        "SHUTIL-COPYTREE"
+      ],
+      "cited": [],
+      "abstained": true,
+      "answer": "I cannot answer this question reliably because the indexed Helios Cloud Systems documents do not contain sufficient supporting evidence. (Top lexical reranker score (0.14) fell below abstention threshold (0.22).)",
+      "cited_anchor_hit": null
+    },
+    {
+      "question": "Which encryption algorithm secures archived files by default?",
+      "expected": null,
+      "anchor": null,
+      "selected": [
+        "SHUTIL-MAKE-ARCHIVE",
+        "SHUTIL-COPYTREE",
+        "SHUTIL-COPYTREE",
+        "TEXTWRAP-WRAP",
+        "TEMPFILE-MKSTEMP"
+      ],
+      "cited": [],
+      "abstained": true,
+      "answer": "I must abstain from answering this question because the retrieved Helios Cloud Systems documents do not contain direct supporting evidence for the requested topic.",
+      "cited_anchor_hit": null
+    }
+  ],
+  "note": "Exploratory run before paragraph repair. Expected document codes normalized after capture. An anchor hit checks the answer and a cited source. The later run additionally checks the linked claim."
+}

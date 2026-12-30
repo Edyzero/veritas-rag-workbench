@@ -47,3 +47,13 @@ Before touching the frozen evaluation split, we swept the Cross-Encoder (`cross-
 The recorded results were produced when the lockfile pinned pypdf 5.9.0, sentence-transformers 4.1.0 and transformers 4.57.6. The lockfile now pins 6.21.4, 6.3.0 and 5.27.1, which include security fixes.
 
 After the update, pypdf extracted the same text from all 19 PDFs in the repository. Small randomly initialized models of the same three types gave the same embeddings, reranking scores and entailment scores. The full benchmark has not been rerun on the new versions.
+
+## Standard-library development check
+
+From `backend`, run `uv run python ../evaluation/stdlib_transfer.py` after installing the development environment. The [runner](../evaluation/stdlib_transfer.py) reads 12 CPython docstrings through `inspect.getdoc`, adds a function-name heading and seeds a temporary SQLite database. It uses the actual FastAPI query route with hash embeddings, lexical reranking, structural chunks, extractive v2 and no NLI or cloud provider.
+
+The [report](../reports/stdlib-transfer.json) includes interpreter version, hashes of individual inputs, selected and cited document codes, output text, and per-case results. A positive requires a non-abstained answer with the target phrase, a claim with that phrase and a valid citation linking that claim to a chunk containing the phrase in the expected document. Matching ignores case and whitespace variation. Unsupported cases count only explicit abstentions. This measures one fact per question and does not check every additional claim for correctness.
+
+For the [v1 comparison](../reports/stdlib-v1.json), the same runner was copied into an isolated archive of [d292cb3](https://github.com/Edyzero/veritas-rag-workbench/commit/d292cb322f2e88e79019364373fdeeb7e1658117) under `evaluation/`. Both runs used CPython 3.12.16 and the same installed packages. The source hashes, questions, expected document codes and phrases matched. The current scorer produced 8/12 cited phrase matches for v1 and 12/12 for v2. Both abstained on 3/4 unsupported questions.
+
+The [exploratory run](../reports/stdlib-before-wrap-fix.json) exposed broken sentences at hard line breaks. Its earlier scorer checked answer and cited-source text without requiring the same claim to contain the phrase. The expected document code for `shutil.make_archive` was corrected to match filename normalization in both reports. This exploratory report is excluded from the release comparison. The questions informed development and provide no independent human validation. The synthetic frozen split and its reports are separate.
