@@ -256,9 +256,9 @@ export function RetrievalDebuggerPage() {
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
-                      <Bar dataKey="bm25_norm" name="BM25 (rel %)" fill="#0EA5E9" radius={[3, 3, 0, 0]} />
-                      <Bar dataKey="dense_pct" name="Dense Cosine (%)" fill="#2563EB" radius={[3, 3, 0, 0]} />
-                      <Bar dataKey="rrf_scaled" name="RRF (×3000)" fill="#0D9488" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="bm25_norm" name="BM25 (rel %)" fill="#0EA5E9" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+                      <Bar dataKey="dense_pct" name="Dense Cosine (%)" fill="#2563EB" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+                      <Bar dataKey="rrf_scaled" name="RRF (×3000)" fill="#0D9488" radius={[3, 3, 0, 0]} isAnimationActive={false} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

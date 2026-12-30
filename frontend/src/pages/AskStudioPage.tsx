@@ -104,6 +104,7 @@ export function AskStudioPage() {
     const trimmed = question.trim();
     if (trimmed.length < 3) return;
     setLoading(true);
+    setResult(null);
     setError(null);
     setFeedbackSent(null);
     setShowRawOutput(false);
@@ -345,7 +346,7 @@ export function AskStudioPage() {
       {result && (
         <div className="space-y-5">
           {/* Prompt-Injection Defense Banner */}
-          {result.injection_detected && (
+          {result.injection_detected && !result.abstained && (
             <div
               role="status"
               className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900"
@@ -385,6 +386,16 @@ export function AskStudioPage() {
                     <span>Honest Abstention — Insufficient Corpus Evidence</span>
                     <AbstentionBadge />
                   </div>
+                  {result.injection_detected && (
+                    <details className="mt-2 break-words text-xs">
+                      <summary className="cursor-pointer">Filtered document instructions</summary>
+                      <ul className="mt-1 list-disc pl-4">
+                        {result.injection_warnings.map((warning) => (
+                          <li key={warning}>{warning}</li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
                   {result.abstention_reason && (
                     <p className="mt-1 text-xs text-amber-900">{result.abstention_reason}</p>
                   )}
@@ -413,6 +424,7 @@ export function AskStudioPage() {
                   type="button"
                   onClick={() => handleFeedback("up")}
                   aria-label="Thumbs up feedback"
+                  aria-pressed={feedbackSent === "up"}
                   className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition ${
                     feedbackSent === "up"
                       ? "border-emerald-500 bg-emerald-50 text-emerald-700"
@@ -426,6 +438,7 @@ export function AskStudioPage() {
                   type="button"
                   onClick={() => handleFeedback("down")}
                   aria-label="Thumbs down feedback"
+                  aria-pressed={feedbackSent === "down"}
                   className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition ${
                     feedbackSent === "down"
                       ? "border-rose-500 bg-rose-50 text-rose-700"

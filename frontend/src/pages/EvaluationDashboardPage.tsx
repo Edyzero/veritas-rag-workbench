@@ -74,8 +74,7 @@ export function EvaluationDashboardPage() {
             Evaluation &amp; Ablation Dashboard
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Real measured retrieval, chunking, faithfulness, abstention, and prompt-injection
-            benchmarks executed on the SHA-256 locked frozen evaluation split.
+            Saved benchmark results for the model versions shown below. The current demo may use different models and documents.
           </p>
         </div>
 
@@ -136,9 +135,9 @@ export function EvaluationDashboardPage() {
                 <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="Recall@5" fill="#2563EB" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="MRR@10" fill="#0D9488" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="NDCG@10" fill="#4F46E5" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Recall@5" fill="#2563EB" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="MRR@10" fill="#0D9488" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="NDCG@10" fill="#4F46E5" radius={[4, 4, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -159,9 +158,9 @@ export function EvaluationDashboardPage() {
                 <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="Recall@5" fill="#0284C7" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="NDCG@10" fill="#0D9488" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Faithfulness" fill="#10B981" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Recall@5" fill="#0284C7" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="NDCG@10" fill="#0D9488" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="Faithfulness" fill="#10B981" radius={[4, 4, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>

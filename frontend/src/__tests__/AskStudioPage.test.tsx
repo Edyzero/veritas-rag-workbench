@@ -12,7 +12,7 @@ const MOCK_QUERY_RESPONSE: QueryResponse = {
   retrieval_mode: "hybrid_rerank",
   chunking_strategy: "structural",
   provider: "extractive",
-  model_name: "deterministic-extractive-v1",
+  model_name: "deterministic-extractive-v2",
   answer: "The Enterprise tier allows 12,000 req/min sustained and 2,400 req/10s burst [1].",
   abstained: false,
   abstention_reason: null,
@@ -91,8 +91,8 @@ describe("AskStudioPage", () => {
           label: "Deterministic Extractive Baseline",
           available: true,
           is_cloud: false,
-          default_model: "deterministic-extractive-v1",
-          models: ["deterministic-extractive-v1"],
+          default_model: "deterministic-extractive-v2",
+          models: ["deterministic-extractive-v2"],
           status_note: "Offline",
         },
       ],
@@ -121,5 +121,23 @@ describe("AskStudioPage", () => {
     await waitFor(() => {
       expect(screen.getByText(/SPEC-001: Helios Public API Rate Limits/i)).toBeInTheDocument();
     });
+  });
+
+  it("keeps filtered context details available after the generator abstains", async () => {
+    vi.spyOn(api, "getProviders").mockResolvedValue({ default_provider: "extractive", providers: [] });
+    vi.spyOn(api, "runQuery").mockResolvedValue({
+      ...MOCK_QUERY_RESPONSE,
+      abstained: true,
+      answer: "Insufficient evidence.",
+      claims: [],
+      citation_sources: [],
+    });
+    const user = userEvent.setup();
+    render(<MemoryRouter><AskStudioPage /></MemoryRouter>);
+    await user.click(screen.getByRole("button", { name: /Ask & Verify/i }));
+    expect(await screen.findByText(/Honest Abstention/i)).toBeVisible();
+    expect(screen.queryByText(/Defense Activated/i)).toBeNull();
+    await user.click(screen.getByText(/Filtered document instructions/i));
+    expect(screen.getByText(/Neutralized indirect/i)).toBeVisible();
   });
 });
