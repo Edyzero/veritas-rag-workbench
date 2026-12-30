@@ -1,6 +1,6 @@
 [project]
 name = "veritas-rag-workbench-backend"
-version = "0.1.0"
+version = "0.2.0"
 description = "Veritas RAG Workbench — Hybrid RAG, Cross-Encoder Reranking, and Claim-Level Citation Verification Backend"
 requires-python = ">=3.12,<3.13"
 dependencies = [

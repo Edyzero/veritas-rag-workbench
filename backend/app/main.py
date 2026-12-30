@@ -70,7 +70,7 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title=settings.app_name,
-        version="0.1.0",
+        version="0.2.0",
         description=(
             "Production-grade Hybrid RAG (BM25 + Dense + RRF + Cross-Encoder Rerank) "
             "and Independent Claim-Level Citation Verification Workbench."

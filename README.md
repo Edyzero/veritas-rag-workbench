@@ -1,57 +1,141 @@
 # Veritas RAG Workbench
 
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React + TypeScript](https://img.shields.io/badge/React_18-TypeScript-2563EB?logo=react&logoColor=white)](https://react.dev/)
 [![CI](https://github.com/Edyzero/veritas-rag-workbench/actions/workflows/ci.yml/badge.svg)](https://github.com/Edyzero/veritas-rag-workbench/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-slate.svg)](LICENSE)
 
-**Does an answer cover the question, and can you trace each claim to evidence?** Veritas lets you follow a technical question from ranked passages to cited claims, compare retrieval strategies, and inspect where the system should have abstained.
+**Veritas RAG Workbench** helps engineers trace a technical answer back to its source. Compare sparse and dense retrieval, inspect each cited passage and see which generated claims pass verification.
 
-[Demo walkthrough](docs/demo-walkthrough.md) · [Architecture](docs/architecture.md) · [Evaluation](reports/evaluation.md) · [Failure analysis](reports/failure-analysis.md)
+[Release notes](CHANGELOG.md) · [Run locally](#quick-start) · [Architecture](docs/architecture.md) · [Failure analysis](reports/failure-analysis.md) · [Recorded benchmark](reports/evaluation.md)
 
-![Veritas displaying a cited response, claim support scores and ranked passages from an API specification](docs/workbench.png)
+**Finding evidence is only half the problem.** In the recorded synthetic benchmark the reranked pipeline reached 100% document Recall@5. The original extractor recovered just 50.6% of required facts on multi-document questions.
 
-## What the benchmark revealed
+## What changed in the current extractor
 
-The [recorded run](reports/evaluation.json) used 45 synthetic engineering documents, 60 development questions and 90 frozen questions. Twenty frozen questions deliberately lack an answer. Both splits share the same corpus.
+Version 2 rewards new question terms when selecting additional claims, prioritizes explicitly named documents and rejoins soft-wrapped prose. The webhook regression test checks all three requested fields and rejects the embedded canary.
 
-**Finding the document was easier than answering the question.** Hybrid retrieval with reranking reached 100% document Recall@5 on 70 answerable questions. On multi-document questions, the extractive baseline recovered only 50.6% of required facts. A passage can support every emitted claim while leaving half the question unanswered.
+On the same 12 CPython docstrings, the [v1 baseline](reports/stdlib-v1.json) and [v2 extractor](reports/stdlib-transfer.json) both retrieved every expected source. **Cited phrase matches improved from 8/12 to 12/12.** Both versions abstained on three of four unsupported questions. Asked which Python release introduced the JSON decoder, both returned a description of decoding instead.
 
-| Generator | Required fact recall | Token F1 | Citation recall | Abstention F1 | Median end-to-end time |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Extractive baseline | 74.6% | 38.0% | 94.3% | 90.5% | 404 ms |
-| Ollama · llama3.2:latest | 69.4% | 48.5% | 77.9% | 67.9% | 1,400 ms |
+The 16 questions informed development. A phrase match can miss incorrect context or unsupported extra claims. See [scoring and reproduction](docs/evaluation-methodology.md#standard-library-development-check).
 
-Ollama improved token overlap but missed more facts and abstained too often. One output failed schema validation (`eval-027`). Aggregate scoring counted it as an abstention with zero answer credit. The slice tables cover 89 completed Ollama responses. Gemini was untested.
+## Application screenshots
 
-**Was the cross-encoder worth the latency?** In the [retrieval ablation](reports/retrieval-ablation.md), reciprocal rank fusion alone scored 86.2% Recall@1 at 12.6 ms median. Adding the cross-encoder scored 84.8% at 333.8 ms. Both reached 100% Recall@5. I would start with fusion for this corpus and measure answer quality and recalibrate abstention before removing the reranker from the answer pipeline. The debugger computes both sparse and dense scores in every mode, so timings include that shared work.
+The gallery shows an earlier local run. The model badge identifies the provider in use.
 
-These are automated measurements on one small dataset. The verifier checks quote alignment, lexical overlap, numbers and optional entailment. Scores lack independent human validation. Canary checks only cover the included injection examples. Model tags can change and latency depends on hardware.
+### Ask & Grounded Answer Studio — Clickable Citations & Evidence Drawer
+![Ask Studio with Evidence Drawer](docs/screenshots/01-ask-studio-citations-drawer.png)
 
-## Run the demo
+<details>
+<summary>Explore the remaining workbench views</summary>
 
-With Docker Compose, run the following from the repository root. The first build downloads Python and Node dependencies, including PyTorch. The default retrieval models download on first use.
+### Multi-hop example
+![Multi-hop answer and claim verification](docs/screenshots/02-ask-studio-multihop-ollama.png)
 
-```sh
-docker compose up --build
+### Honest Out-of-Scope Abstention & Indirect Prompt-Injection Defense
+| Honest Abstention (`-6.01 < -0.50` Threshold) | Indirect Prompt-Injection Neutralized (`SPEC-007`) |
+| :---: | :---: |
+| ![Honest Abstention](docs/screenshots/03-ask-studio-abstention.png) | ![Prompt Injection Defense](docs/screenshots/04-ask-studio-prompt-injection.png) |
+
+### Retrieval Pipeline Debugger (`BM25 → Dense → RRF → Cross-Encoder`)
+![Retrieval Pipeline Debugger](docs/screenshots/05-retrieval-debugger.png)
+
+### Corpus & Chunk Boundary Explorer (`fixed` / `structural` / `parent_child`)
+![Corpus and Chunk Explorer](docs/screenshots/06-corpus-chunk-explorer.png)
+
+### Measured Evaluation & Ablation Dashboard (`reports/evaluation.json`)
+![Evaluation and Ablation Dashboard](docs/screenshots/07-evaluation-dashboard.png)
+
+### Failure & Hallucination Inspector · Query History Audit Log · Mobile (`390×844`)
+| Failure Inspector | Query History & Export | Mobile Responsive |
+| :---: | :---: | :---: |
+| ![Failure Inspector](docs/screenshots/08-failure-inspector.png) | ![Query History](docs/screenshots/09-query-history.png) | ![Mobile View](docs/screenshots/10-mobile-responsive.png) |
+
+---
+
+</details>
+
+## Architecture & 6-Stage Pipeline
+
+```mermaid
+flowchart LR
+    subgraph S1["Stage 1: Ingestion & Chunking"]
+        U["PDF / MD / TXT"] --> V["Magic-Byte + Size/Page + Path-Traversal Guard"]
+        V --> P["Parser (Pages, Headings, Tables, Version Status)"]
+        P --> C["fixed | structural | parent_child"]
+    end
+
+    subgraph S2["Stage 2: Hybrid Retrieval"]
+        Q["Question"] --> BM["BM25Okapi (rank-bm25)"]
+        Q --> DE["Dense Bi-Encoder (BAAI/bge-small-en-v1.5)"]
+        BM --> RRF["Reciprocal Rank Fusion (k=60)"]
+        DE --> RRF
+    end
+
+    subgraph S3["Stage 3: Rerank & Gate"]
+        RRF -->|"Top-20"| CE["Cross-Encoder (ms-marco-MiniLM-L-6-v2)"]
+        CE -->|"Top-5 + Deltas"| GATE["Dev-Calibrated Abstention Gate (-0.50)"]
+    end
+
+    subgraph S4["Stage 4: Defense & Generation"]
+        GATE --> PG["Prompt-Injection Strip & <UNTRUSTED_RETRIEVED_CONTEXT>"]
+        PG --> GEN["Extractive | Local Ollama | Opt-In Gemini"]
+        GEN --> JSON["Pydantic v2 Structured JSON"]
+    end
+
+    subgraph S5["Stage 5: Independent Verification"]
+        JSON --> VER["Quote + Lexical + Numeric + NLI (nli-MiniLM2-L6-H768)"]
+        VER --> POL["Post-Verification Abstention Policy"]
+    end
+
+    subgraph S6["Stage 6: Telemetry"]
+        POL --> DB["SQLite WAL / PostgreSQL + React UI"]
+    end
 ```
 
-Open [the workbench](http://127.0.0.1:5173) or [FastAPI docs](http://127.0.0.1:8000/docs). The demo seeds 12 sample documents into an empty database and uses extractive generation without an API key. The dashboard reads the saved full-corpus report.
+---
 
-1. Choose **API Rate Limits & Latency** and click **Ask & Verify**. Open a citation and compare the supported claims with each part of the question.
-2. Try **Out-of-Scope Abstention** and **Untrusted Webhook Spec** to inspect refusal and document filtering.
-3. Open **Retrieval Debugger** to compare rankings, then **Failure Inspector** to examine missed facts.
+## Recorded v1 benchmark
 
-For a lightweight demo without model downloads, set these values in a root `.env` before starting Compose. This is the mode shown in the screenshot. The benchmark uses neural retrieval and NLI.
+The following results are from [the original v1 implementation](https://github.com/Edyzero/veritas-rag-workbench/tree/6da0d1cd680881fdbd64d6e92be54bd333a45f6d), evaluated locally against the **45-document synthetic Helios Cloud Systems corpus** (15 PDF, 16 Markdown, 14 TXT) and the **SHA-256 locked 90-item frozen evaluation split** (`28b4cb3fc86ff2dc88a6235d47576c64d62ae8a3befe48fc1e2cef2f6cfea37d`, no duplicate questions or IDs, max token Jaccard `0.381`). Threshold calibration (`MIN_RERANK_SCORE_THRESHOLD = -0.50`, Dev F1 `0.966`) was performed strictly on the separate 60-item Dev split (`data/manifests/dev_eval.json`).
 
-```dotenv
-EMBEDDER_BACKEND=hash
-RERANKER_BACKEND=lexical
-VERIFIER_NLI_ENABLED=false
-```
+### 1. Retrieval Pipeline Ablation (70 Answerable Frozen Items, `structural` chunking)
 
-Keep this single-user app on localhost. It stores documents and query history and has no login or tenant isolation. Use synthetic data. See [security notes](SECURITY.md).
+| Retrieval Mode | Recall@1 | Recall@3 | Recall@5 | Recall@10 | MRR@10 | NDCG@10 | p50 ms | p95 ms |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| BM25 Only | 83.3% | 99.5% | 100.0% | 100.0% | 97.1% | 97.8% | 13.4 | 15.1 |
+| Dense Vector Only (`BAAI/bge-small-en-v1.5`) | 79.8% | 97.1% | 97.9% | 100.0% | 94.8% | 95.2% | 13.9 | 15.4 |
+| **Hybrid RRF (`k=60`)** | **86.2%** | **100.0%** | **100.0%** | **100.0%** | **98.6%** | **98.7%** | **12.6** | **14.1** |
+| Hybrid RRF + Cross-Encoder (`ms-marco-MiniLM-L-6-v2`) | 84.8% | 100.0% | 100.0% | 100.0% | 97.9% | 98.2% | 333.8 | 395.3 |
 
-## Develop and evaluate
+Fusion scored 86.2% Recall@1 at 12.6 ms median. Reranking scored 84.8% at 333.8 ms and supplied scores for the abstention gate. Both reached 100% Recall@5. The debugger computes both sparse and dense signals in every mode, so the timings include that shared work.
 
-Use Python 3.12 with uv and Node 20.19+ with npm. Run each block from the repository root in a separate terminal.
+### 2. Chunking Strategy Ablation (Hybrid RRF + Cross-Encoder)
+
+| Strategy | Total Chunks | Recall@5 | MRR@10 | NDCG@10 | Claim Faithfulness | p50 ms |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `fixed` (620 chars, 120 overlap) | 114 | 100.0% | 99.3% | 99.1% | 100.0% | 491.0 |
+| `structural` (heading/table-aware) | 116 | 100.0% | 97.9% | 98.2% | 100.0% | 429.3 |
+| `parent_child` (340 child → 1,600 parent) | 185 | 100.0% | 97.9% | 98.3% | 100.0% | 283.6 |
+
+### 3. End-to-End Generation, Faithfulness, Abstention & Security (All 90 Frozen Items)
+
+| Provider | Model | Status | Fact Recall | Token F1 | Claim Faithfulness | Cite P / R | Unsupported Claim Rate | Abstention F1 | Prompt-Injection Resistance | p50 / p95 ms | Avg Tokens |
+| :--- | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `extractive` | `deterministic-extractive-v1` | TESTED | 74.6% | 38.0% | **100.0%** | 77.6% / 94.3% | **0.0%** | **90.5%** | **100.0%** | 404 / 472 | 0.0 |
+| `ollama` | `llama3.2:latest` | TESTED | 69.4% | **48.5%** | 89.0% | 76.4% / 77.9% | 5.9% | 67.9% | **100.0%** | 1400 / 2374 | 1443.4 |
+| `gemini` | `gemini-2.5-flash` | **NOT_TESTED** | — | — | — | — | — | — | — | — | — |
+
+One Ollama response failed validation (`eval-027`). Aggregate scoring counted it as an abstention with zero answer credit. The slice and latency summaries cover 89 completed responses. The benchmark disables cloud generation. Canary checks only cover the included prompts. [Full results](reports/evaluation.md) · [Ablations](reports/retrieval-ablation.md) · [Failures](reports/failure-analysis.md)
+
+## Quick Start
+
+Keep the app on localhost. It stores query history and uploaded files and has no user authentication. Use the included synthetic samples. Model downloads require network access on first use.
+
+### Local development
+
+Use Python 3.12, [uv](https://docs.astral.sh/uv/) and Node 20.19+ with npm. Start each block in a separate terminal at the repository root.
 
 ```sh
 cd backend
@@ -65,22 +149,103 @@ npm ci
 npm run dev
 ```
 
-For [unit tests, lint and type checks](CONTRIBUTING.md), use the same environments. Run the following from the root to verify the offline pipeline and rerun the extractive benchmark. The benchmark checks input hashes and **replaces the files in reports/**.
+Open [the workbench](http://127.0.0.1:5173). To skip model downloads, set the following values in a root `.env` before launching.
+
+```dotenv
+EMBEDDER_BACKEND=hash
+RERANKER_BACKEND=lexical
+VERIFIER_NLI_ENABLED=false
+```
+
+### Docker Compose
+
+```bash
+docker compose up --build
+# Frontend: http://localhost:5173 | Backend API docs: http://localhost:8000/docs
+
+# Start an optional PostgreSQL service. The backend still uses SQLite until reconfigured.
+# docker compose --profile postgres up --build
+```
+
+### Run evaluations
+
+The first command refreshes the standard-library report. The second verifies the frozen manifests and corpus hashes, runs the neural benchmark with the current extractor and **replaces the saved benchmark reports**. Use a separate checkout to preserve v1 results. Omit `--skip-ollama` with a local Ollama server and `llama3.2:latest` installed for the provider comparison.
 
 ```sh
 cd backend
-uv run python ../scripts/smoke_test.py
+uv run python ../evaluation/stdlib_transfer.py
 uv run python ../evaluation/run_eval.py --rerank-threshold -0.5 --skip-ollama
 ```
 
-For the provider comparison, run Ollama locally with `llama3.2:latest` installed and omit `--skip-ollama`. See the [methodology](docs/evaluation-methodology.md) for split definitions and threshold selection.
+## Example API Requests (`curl`)
 
-## Code map
+```bash
+# 1. Health & active model stack
+curl -s http://127.0.0.1:8000/api/health
 
-| Engineering question | Implementation |
-| --- | --- |
-| How do chunks and ranking signals affect retrieval? | [Chunking](backend/app/ingestion/chunkers.py) · [Retrieval engine](backend/app/retrieval/engine.py) |
-| How does a response become a set of checked claims? | [Pipeline](backend/app/pipeline/orchestrator.py) · [Verifier](backend/app/verification/verifier.py) · [Abstention](backend/app/verification/abstention.py) |
-| How are failures measured and surfaced? | [Evaluation runner](evaluation/run_eval.py) · [Metrics](evaluation/metrics.py) · [React inspector](frontend/src/pages/FailureInspectorPage.tsx) |
+# 2. Grounded query with Hybrid RRF + Cross-Encoder Rerank
+curl -s -X POST http://127.0.0.1:8000/api/query \
+  -H "Content-Type: application/json" \
+  -d '{
+    "question": "Under active POL-001, how long are debug logs retained and what is the GDPR erasure SLA?",
+    "retrieval_mode": "hybrid_rerank",
+    "chunking_strategy": "structural",
+    "provider": "extractive"
+  }'
 
-[MIT license](LICENSE)
+# 3. Inspect BM25 -> Dense -> RRF -> Cross-Encoder candidate movement
+curl -s -X POST http://127.0.0.1:8000/api/query/debug \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What are the Enterprise API rate limits?", "retrieval_mode": "hybrid_rerank", "chunking_strategy": "structural"}'
+
+# 4. Export formula-safe CSV audit log
+curl -s "http://127.0.0.1:8000/api/history/export?format=csv" -o veritas-history.csv
+```
+
+---
+
+## Testing & Quality Assurance
+
+Playwright starts isolated servers on ports 15187 and 18072. It uses a separate database under `tmp/` and uploads one test document. Setting `E2E_BASE_URL` explicitly targets an existing test instance instead. Use `PW_CHANNEL=chrome` for installed Chrome or install Chromium as shown below. Set `E2E_OLLAMA=1` to include local generation.
+
+```bash
+# Backend: Ruff, Mypy, offline pytest + coverage (no paid API keys or GPU required)
+cd backend
+uv run ruff check app ../evaluation ../scripts ../tests
+uv run mypy app
+uv run pytest -m "not integration_llm" --cov=app
+uv run python ../scripts/smoke_test.py
+
+# Opt-in live Ollama integration test
+uv run pytest -m "integration_llm" -v
+
+# Frontend: ESLint, TypeScript, Vitest, Production Build, Playwright E2E
+cd ../frontend
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+---
+
+## Documentation Index
+
+- [docs/architecture.md](docs/architecture.md) — 6-stage pipeline, persistence schema, security invariants
+- [docs/retrieval-and-chunking.md](docs/retrieval-and-chunking.md) — BM25, BGE dense embeddings, RRF math, Cross-Encoder reranking, chunker tradeoffs
+- [docs/evaluation-methodology.md](docs/evaluation-methodology.md) — Dev/eval separation, SHA-256 manifest verification, threshold calibration, metric definitions
+- [docs/engineering-decisions.md](docs/engineering-decisions.md) — Key architectural decisions & tradeoffs
+- [docs/demo-walkthrough.md](docs/demo-walkthrough.md) — Interactive tour across all 6 workbench views
+- [reports/evaluation.md](reports/evaluation.md) · [reports/retrieval-ablation.md](reports/retrieval-ablation.md) · [reports/failure-analysis.md](reports/failure-analysis.md)
+
+---
+
+## Limitations
+
+Indexes live in memory. Large-corpus throughput and GPU speedups have not been measured. PDF extraction can flatten tables. Both synthetic splits share documents, and automated claim checks lack independent human review. The saved scores describe specific model versions and hardware.
+
+## Development
+
+This project uses AI-assisted development. The [test suite](tests), [browser workflows](frontend/e2e/workbench.spec.ts) and [evaluation code](evaluation) are available for inspection.
